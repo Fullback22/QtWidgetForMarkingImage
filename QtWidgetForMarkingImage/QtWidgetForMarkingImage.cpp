@@ -9,6 +9,9 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     ui.setupUi(this);
     loadClassifirs();
    
+    connect(ui.rb_imageMode, QRadioButton::toggle, this, &QtWidgetForMarkingImage::slot_updateInputType);
+    connect(ui.rb_videoMode, QRadioButton::toggle, this, &QtWidgetForMarkingImage::slot_updateInputType);
+
     connect(ui.widgetForImage, &QtGuiDisplay::newActivScale, this, &QtWidgetForMarkingImage::slot_updateScale);
     connect(ui.PB_chooseImage, SIGNAL(clicked()), this, SLOT(slot_chooseImageName()));
     connect(ui.PB_previousImage, SIGNAL(clicked()), this, SLOT(slot_previousImage()));
@@ -45,34 +48,35 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
 
 QtWidgetForMarkingImage::~QtWidgetForMarkingImage()
 {
-    delete[] newLabel;
-    newLabel = nullptr;
+    clearFileList();
     LOG.logMessege("app stop", LogLevel::_INFO_);
 }
 
-void QtWidgetForMarkingImage::slot_chooseImageName()
+void QtWidgetForMarkingImage::slot_chooseProcessedFiles()
 {
-    QFileDialog fd{};
-    QStringList imageNames{ fd.getOpenFileNames(this, "Images", "", tr("Images files (*.png *.jpg)")) };
-    initScrollArea_withImageName(imageNames);
+    if (activWorkMode == WorkMode::IMAGE)
+    {
+        chooseProcessedImages();
+    }
+    else if (activWorkMode == WorkMode::VIDEO)
+    {
+        chooseProcessedVideos();
+    }
 }
 
-void QtWidgetForMarkingImage::initScrollArea_withImageName(QStringList& const imageNames)
+void QtWidgetForMarkingImage::initScrollArea_withFileNames(QStringList& const fileNames)
 {
-    delete[] newLabel;
-    newLabel = nullptr;
-    quantityImage = 0;
-    activImageId = 0;
-    newLabel = new QtWidgetsImageName[imageNames.size()];
-    quantityImage = imageNames.size();
-    for (size_t i{ 0 }; i < quantityImage; ++i)
+    clearFileList();
+    filesNamesList = new QtWidgetsImageName[fileNames.size()];
+    quantityFiles = fileNames.size();
+    for (size_t i{ 0 }; i < quantityFiles; ++i)
     {
-        connect(&newLabel[i], SIGNAL(mousePres(int)), this, SLOT(slot_activateImage(int)));
-        newLabel[i].setImageName(imageNames[i]);
-        newLabel[i].setId(i);
-        ui.VL_withImageName->addWidget(&newLabel[i]);
+        connect(&filesNamesList[i], SIGNAL(mousePres(int)), this, SLOT(slot_activateImage(int)));
+        filesNamesList[i].setImageName(fileNames[i]);
+        filesNamesList[i].setId(i);
+        ui.VL_withImageName->addWidget(&filesNamesList[i]);
     }
-    if (quantityImage > 0)
+    if (quantityFiles > 0)
     {
         ui.PB_nextImage->setEnabled(true);
         ui.PB_previousImage->setEnabled(true);
@@ -87,12 +91,12 @@ void QtWidgetForMarkingImage::setActivImage(int const newActivImageId)
     {
         slot_delRect();
     }
-    if (quantityImage > 0)
+    if (quantityFiles > 0)
     {
-        newLabel[activImageId].setStyleSheet("");
-        newLabel[newActivImageId].setStyleSheet("border : 1px solid red;");
-        activImageId = newActivImageId;
-        QString dirictoriName{ newLabel[newActivImageId].getImageName() };
+        filesNamesList[activFileId].setStyleSheet("");
+        filesNamesList[newActivImageId].setStyleSheet("border : 1px solid red;");
+        activFileId = newActivImageId;
+        QString dirictoriName{ filesNamesList[newActivImageId].getImageName() };
         cv::Mat buferImage{ cv::imread(dirictoriName.toLocal8Bit().toStdString()) };
         if (!buferImage.empty())
         {
@@ -151,18 +155,18 @@ void QtWidgetForMarkingImage::saveMarking()
 
 void QtWidgetForMarkingImage::slot_previousImage()
 {
-    if (activImageId == 0)
-        setActivImage(quantityImage-1);
+    if (activFileId == 0)
+        setActivImage(quantityFiles-1);
     else
-        setActivImage(activImageId-1);
+        setActivImage(activFileId-1);
 }
 
 void QtWidgetForMarkingImage::slot_nextImage()
 {
-    if (activImageId == quantityImage-1)
+    if (activFileId == quantityFiles-1)
         setActivImage(0);
     else
-        setActivImage(activImageId+1);
+        setActivImage(activFileId+1);
 }
 
 void QtWidgetForMarkingImage::slot_changeSizeRB()
@@ -183,7 +187,7 @@ void QtWidgetForMarkingImage::slot_changeSizeRB()
         ui.label_customWidth->setEnabled(true);
         setCustomSize = true;
     }
-    setActivImage(activImageId);
+    setActivImage(activFileId);
 }
 
 std::string QtWidgetForMarkingImage::setSaveNameForImage()
@@ -204,8 +208,8 @@ std::string QtWidgetForMarkingImage::setSaveNameForImage()
     }
     else
     {
-        std::size_t found = newLabel[activImageId].getImageName().toStdString().find_last_of("/\\");
-        saveName = QString::fromStdString(newLabel[activImageId].getImageName().toStdString().substr(found + 1));
+        std::size_t found = filesNamesList[activFileId].getImageName().toStdString().find_last_of("/\\");
+        saveName = QString::fromStdString(filesNamesList[activFileId].getImageName().toStdString().substr(found + 1));
         //found = saveName.toStdString().find_last_of(".");
         //saveName = QString::fromStdString(saveName.toStdString().erase(found, saveName.size()-1));
     }
@@ -312,6 +316,28 @@ void QtWidgetForMarkingImage::convertBboxToAbsluteCoordinate(cv::Rect2f& inputRe
     inputRect.y = inputRect.y * imageSize.height - inputRect.height / 2.0;
 }
 
+void QtWidgetForMarkingImage::clearFileList()
+{
+    delete[] filesNamesList;
+    filesNamesList = nullptr;
+    quantityFiles = 0;
+    activFileId = 0;
+}
+
+void QtWidgetForMarkingImage::chooseProcessedImages()
+{
+    QFileDialog fd{};
+    QStringList imageNames{ fd.getOpenFileNames(this, "Images", "", tr("Images files (*.png *.jpg)")) };
+    initScrollArea_withFileNames(imageNames);
+}
+
+void QtWidgetForMarkingImage::chooseProcessedVideos()
+{
+    QFileDialog fd{};
+    QStringList videoNames{ fd.getOpenFileNames(this, "Video", "", tr("Videos files (*.avi *.mp4)")) };
+    initScrollArea_withFileNames(videoNames);
+}
+
 void QtWidgetForMarkingImage::loadMarking(const std::string& fileName)
 {
     std::ifstream fileWithMarks{ fileName, std::ios::in };
@@ -390,7 +416,7 @@ void QtWidgetForMarkingImage::slot_addMarkupObject()
 void QtWidgetForMarkingImage::slot_markingAndSaveImage()
 {
     saveMarking();
-    if (activImageId + 1 != quantityImage)
+    if (activFileId + 1 != quantityFiles)
         slot_nextImage();
 }
 
@@ -505,4 +531,17 @@ void QtWidgetForMarkingImage::slot_updateScale(float newScale)
     {
         obj.setPenScale(activPenScale);
     }
+}
+
+void QtWidgetForMarkingImage::slot_updateInputType()
+{
+    if (ui.rb_imageMode->isChecked())
+    {
+        activWorkMode = WorkMode::IMAGE;
+    }
+    else if (ui.rb_videoMode->isChecked())
+    {
+        activWorkMode = WorkMode::VIDEO;
+    }
+    clearFileList();
 }

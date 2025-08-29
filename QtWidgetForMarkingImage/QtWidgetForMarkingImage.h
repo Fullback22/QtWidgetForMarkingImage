@@ -15,16 +15,22 @@
 
 class QtWidgetForMarkingImage : public QWidget
 {
+    enum class WorkMode
+    {
+        IMAGE = 0,
+        VIDEO = 1
+    };
     Q_OBJECT
     
-    QtWidgetsImageName* newLabel{};
-    int activImageId{};
-    int quantityImage{};
+    QtWidgetsImageName* filesNamesList{};
+    int activFileId{};
+    int quantityFiles{};
     Frame activImage_{};
     bool setCustomSize{};
     bool setCustomName{};
     float activPenScale{ 1.0 };
     bool isUpdateImage{ true };
+    WorkMode activWorkMode{ WorkMode::IMAGE };
 
     QString saveDirektoryForImage{};
     QString saveDirektoryForLabel{};
@@ -41,7 +47,7 @@ public:
 
 private:
     Ui::QtWidgetForMarkingImageClass ui;
-    void initScrollArea_withImageName(QStringList& const imageNames);
+    void initScrollArea_withFileNames(QStringList& const fileNames);
     void setActivImage(int const newActivImageId);
     void resizeActivImage();
     void saveMarking();
@@ -51,9 +57,11 @@ private:
     void loadMarking(const std::string& fileName);
     void parsLineToOjectParams(const std::string& line, MarkupObject& object);
     void convertBboxToAbsluteCoordinate(cv::Rect2f& inputRect, const cv::Size2i imageSize);
-
+    void clearFileList();
+    void chooseProcessedImages();
+    void chooseProcessedVideos();
 public slots:
-    void slot_chooseImageName();
+    void slot_chooseProcessedFiles();
     void slot_previousImage();
     void slot_nextImage();
     void slot_changeSizeRB();
@@ -73,4 +81,5 @@ public slots:
     void slot_changeTypes(const QString& className);
     void slot_changeTypeLabel();
     void slot_updateScale(float newScale);
+    void slot_updateInputType();
 };
