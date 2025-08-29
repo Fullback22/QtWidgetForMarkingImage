@@ -116,7 +116,10 @@ QString QtWidgetForMarkingImage::fileNameForMarkingVideo(const QString pathName,
 void QtWidgetForMarkingImage::setActivFile(int const newActivFileId)
 {
     isUpdateFrame = true;
-
+    for (; markupObjects_.size() > 0;)
+    {
+        slot_delRect();
+    }
     if (quantityFiles > 0)
     {
         filesNamesList[activFileId].setStyleSheet("");
@@ -133,6 +136,7 @@ void QtWidgetForMarkingImage::setActivFile(int const newActivFileId)
         else if (activWorkMode == WorkMode::VIDEO)
         {
             loadImage = getFirstFrame(pathName);
+            ui.widgetVideoTimeline->setVideo(pathName);
             markupFile = fileNameForMarkingVideo(pathName, 0);
         }
         if (!loadImage.empty())
@@ -164,48 +168,6 @@ cv::Mat QtWidgetForMarkingImage::getFirstFrame(const QString videoName)
         throw QString("Failed to load video: " + videoName);
     }
 }
-
-//void QtWidgetForMarkingImage::setActivImage(int const newActivImageId)
-//{
-//    /*for (; markupObjects_.size() > 0;)
-//    {
-//        slot_delRect();
-//    }
-//    if (quantityFiles > 0)
-//    {
-//        filesNamesList[activFileId].setStyleSheet("");
-//        filesNamesList[newActivImageId].setStyleSheet("border : 1px solid red;");
-//        activFileId = newActivImageId;
-//        QString dirictoriName{ filesNamesList[newActivImageId].getImageName() };
-//        
-//        cv::Mat buferImage{ cv::imread(dirictoriName.toLocal8Bit().toStdString()) };
-//        if (!buferImage.empty())
-//        {
-//            activImage_.updateFrame(buferImage);
-//            activImage_.setStatusFrame(false);
-//            if (setCustomSize)
-//                resizeActivImage();
-//            ui.widgetForImage->setActivFrame(activImage_);
-//            ui.widgetForImage->updateImage();
-//            
-//
-//
-//            size_t found{ dirictoriName.toStdString().find_last_of(".") };
-//            QString fileName{ QString::fromStdString(dirictoriName.toStdString().erase(found, dirictoriName.size() - 1)) + ".txt" };
-//            if (!saveDirektoryForLabel.isNull())
-//            {
-//                found = fileName.toStdString().find_last_of("/\\");
-//                fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
-//                QString fileNameBufer{ fileName };
-//                fileName = saveDirektoryForLabel + '/' + fileNameBufer;
-//            }
-//            
-//            loadMarking(fileName.toLocal8Bit().toStdString());
-//        }
-//    }
-//    isUpdateFrame = false;*/
-//}
-
 
 void QtWidgetForMarkingImage::resizeActivImage()
 {

@@ -40,6 +40,9 @@
     <ClCompile Include="QtWidgetForMarkingImage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <QtMoc Include="QVideoNavigation.h">
+      <Filter>Header Files</Filter>
+    </QtMoc>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -71,6 +74,9 @@
     </ClCompile>
     <ClCompile Include="Loger\simplLoger.cpp">
       <Filter>Loger</Filter>
+    </ClCompile>
+    <ClCompile Include="QVideoNavigation.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -112,6 +118,9 @@
       <Filter>ui</Filter>
     </QtUic>
     <QtUic Include="ui\QtWidgetsImageName.ui">
+      <Filter>ui</Filter>
+    </QtUic>
+    <QtUic Include="ui\QVideoNavigation.ui">
       <Filter>ui</Filter>
     </QtUic>
   </ItemGroup>

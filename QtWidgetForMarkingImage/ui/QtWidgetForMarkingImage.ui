@@ -13,7 +13,7 @@
   <property name="windowTitle">
    <string>QtWidgetForMarkingImage</string>
   </property>
-  <layout class="QHBoxLayout" name="horizontalLayout_10" stretch="0,2">
+  <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="0,1">
    <item>
     <widget class="QTabWidget" name="tabWidget">
      <property name="currentIndex">
@@ -584,14 +584,21 @@
     </widget>
    </item>
    <item>
-    <widget class="QtGuiDisplay" name="widgetForImage" native="true">
-     <property name="sizePolicy">
-      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-       <horstretch>0</horstretch>
-       <verstretch>0</verstretch>
-      </sizepolicy>
-     </property>
-    </widget>
+    <layout class="QVBoxLayout" name="verticalLayout_7" stretch="1,0">
+     <item>
+      <widget class="QtGuiDisplay" name="widgetForImage" native="true">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QVideoNavigation" name="widgetVideoTimeline" native="true"/>
+     </item>
+    </layout>
    </item>
   </layout>
  </widget>
@@ -601,6 +608,12 @@
    <class>QtGuiDisplay</class>
    <extends>QWidget</extends>
    <header>qtguidisplay.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>QVideoNavigation</class>
+   <extends>QWidget</extends>
+   <header>qvideonavigation.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>

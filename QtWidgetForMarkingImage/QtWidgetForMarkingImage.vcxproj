@@ -113,6 +113,7 @@
     <ClCompile Include="Loger\simplLoger.cpp" />
     <ClCompile Include="MarkupObject.cpp" />
     <ClCompile Include="QtWidgetsImageName.cpp" />
+    <ClCompile Include="QVideoNavigation.cpp" />
     <QtMoc Include="QtWidgetForMarkingImage.h" />
     <ClCompile Include="QtWidgetForMarkingImage.cpp" />
     <ClCompile Include="main.cpp" />
@@ -121,6 +122,7 @@
     <ClInclude Include="Classifier\Classifier.h" />
     <ClInclude Include="Loger\simplLoger.h" />
     <ClInclude Include="MarkupObject.h" />
+    <QtMoc Include="QVideoNavigation.h" />
     <QtMoc Include="Display\myLabel.h" />
     <QtMoc Include="Display\QtGuiDisplay.h" />
     <ClInclude Include="Figure\FigureRectangle.h" />
@@ -132,6 +134,7 @@
     <QtUic Include="ui\QtGuiDisplay.ui" />
     <QtUic Include="ui\QtWidgetForMarkingImage.ui" />
     <QtUic Include="ui\QtWidgetsImageName.ui" />
+    <QtUic Include="ui\QVideoNavigation.ui" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">
