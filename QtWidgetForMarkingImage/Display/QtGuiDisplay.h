@@ -49,6 +49,8 @@ public:
 	void deleteFigure(int const index);
 
 	void updateImage();
+	void clearDisplay();
+
 private:
 	Ui::QtGuiDisplay ui;
 

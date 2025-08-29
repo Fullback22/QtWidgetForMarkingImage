@@ -249,6 +249,15 @@ void QtGuiDisplay::updateImage()
 	ui.label_for_TempImg->showPartImage();
 }
 
+void QtGuiDisplay::clearDisplay()
+{
+	figuresForDrawing_.clear();
+	ui.label_for_TempImg->updateImage(QPixmap());
+	ui.label_for_TempImg->clearImageFromFigure();
+	slot_ZoomImg_AllLabl();
+	//updateFrame(Frame());
+}
+
 void QtGuiDisplay::updateFrame(const Frame& activObj)
 {
 	frame_ = activObj;

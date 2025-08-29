@@ -29,7 +29,7 @@ class QtWidgetForMarkingImage : public QWidget
     bool setCustomSize{};
     bool setCustomName{};
     float activPenScale{ 1.0 };
-    bool isUpdateImage{ true };
+    bool isUpdateFrame{ true };
     WorkMode activWorkMode{ WorkMode::IMAGE };
 
     QString saveDirektoryForImage{};
@@ -48,7 +48,10 @@ public:
 private:
     Ui::QtWidgetForMarkingImageClass ui;
     void initScrollArea_withFileNames(QStringList& const fileNames);
-    void setActivImage(int const newActivImageId);
+    QString fileNameForMarkingImage(const QString pathName);
+    QString fileNameForMarkingVideo(const QString pathName, const int frameNumber);
+    void setActivFile(int const newActivFileId);
+    cv::Mat getFirstFrame(const QString videoName);
     void resizeActivImage();
     void saveMarking();
     std::string setSaveNameForImage();

@@ -9,11 +9,11 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     ui.setupUi(this);
     loadClassifirs();
    
-    connect(ui.rb_imageMode, QRadioButton::toggle, this, &QtWidgetForMarkingImage::slot_updateInputType);
-    connect(ui.rb_videoMode, QRadioButton::toggle, this, &QtWidgetForMarkingImage::slot_updateInputType);
+    connect(ui.rb_imageMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
+    connect(ui.rb_videoMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
 
     connect(ui.widgetForImage, &QtGuiDisplay::newActivScale, this, &QtWidgetForMarkingImage::slot_updateScale);
-    connect(ui.PB_chooseImage, SIGNAL(clicked()), this, SLOT(slot_chooseImageName()));
+    connect(ui.PB_chooseImage, SIGNAL(clicked()), this, SLOT(slot_chooseProcessedFiles()));
     connect(ui.PB_previousImage, SIGNAL(clicked()), this, SLOT(slot_previousImage()));
     connect(ui.PB_nextImage, SIGNAL(clicked()), this, SLOT(slot_nextImage()));
 
@@ -62,6 +62,12 @@ void QtWidgetForMarkingImage::slot_chooseProcessedFiles()
     {
         chooseProcessedVideos();
     }
+    if (quantityFiles > 0)
+    {
+        ui.PB_nextImage->setEnabled(true);
+        ui.PB_previousImage->setEnabled(true);
+        setActivFile(0);
+    }
 }
 
 void QtWidgetForMarkingImage::initScrollArea_withFileNames(QStringList& const fileNames)
@@ -76,52 +82,130 @@ void QtWidgetForMarkingImage::initScrollArea_withFileNames(QStringList& const fi
         filesNamesList[i].setId(i);
         ui.VL_withImageName->addWidget(&filesNamesList[i]);
     }
-    if (quantityFiles > 0)
-    {
-        ui.PB_nextImage->setEnabled(true);
-        ui.PB_previousImage->setEnabled(true);
-        setActivImage(0);
-    }
 }
 
-void QtWidgetForMarkingImage::setActivImage(int const newActivImageId)
+QString QtWidgetForMarkingImage::fileNameForMarkingImage(const QString pathName)
 {
-    isUpdateImage = true;
-    for (; markupObjects_.size() > 0;)
+    size_t found{ pathName.toStdString().find_last_of(".") };
+    QString fileName{ QString::fromStdString(pathName.toStdString().erase(found, pathName.size() - 1)) + ".txt" };
+    if (!saveDirektoryForLabel.isNull())
     {
-        slot_delRect();
+        found = fileName.toStdString().find_last_of("/\\");
+        fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
+        fileName = saveDirektoryForLabel + '/' + fileName;
     }
+    return fileName;
+}
+
+QString QtWidgetForMarkingImage::fileNameForMarkingVideo(const QString pathName, const int frameNumber)
+{
+    size_t found{ pathName.toStdString().find_last_of(".") };
+    QString fileName{ QString::fromStdString(pathName.toStdString().erase(found, pathName.size() - 1)) }; 
+    fileName += "_" + QString::number(frameNumber);
+    fileName += ".txt";
+
+    if (!saveDirektoryForLabel.isNull())
+    {
+        found = fileName.toStdString().find_last_of("/\\");
+        fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
+        fileName = saveDirektoryForLabel + '/' + fileName;
+    }
+    return fileName;
+}
+
+void QtWidgetForMarkingImage::setActivFile(int const newActivFileId)
+{
+    isUpdateFrame = true;
+
     if (quantityFiles > 0)
     {
         filesNamesList[activFileId].setStyleSheet("");
-        filesNamesList[newActivImageId].setStyleSheet("border : 1px solid red;");
-        activFileId = newActivImageId;
-        QString dirictoriName{ filesNamesList[newActivImageId].getImageName() };
-        cv::Mat buferImage{ cv::imread(dirictoriName.toLocal8Bit().toStdString()) };
-        if (!buferImage.empty())
+        filesNamesList[newActivFileId].setStyleSheet("border : 1px solid red;");
+        activFileId = newActivFileId;
+        QString pathName{ filesNamesList[newActivFileId].getImageName() };
+        QString markupFile{};
+        cv::Mat loadImage{};
+        if (activWorkMode == WorkMode::IMAGE)
         {
-            activImage_.updateFrame(buferImage);
+            loadImage = cv::imread(pathName.toLocal8Bit().toStdString());
+            markupFile = fileNameForMarkingImage(pathName);
+        }
+        else if (activWorkMode == WorkMode::VIDEO)
+        {
+            loadImage = getFirstFrame(pathName);
+            markupFile = fileNameForMarkingVideo(pathName, 0);
+        }
+        if (!loadImage.empty())
+        {
+            activImage_.updateFrame(loadImage);
             activImage_.setStatusFrame(false);
             if (setCustomSize)
                 resizeActivImage();
             ui.widgetForImage->setActivFrame(activImage_);
             ui.widgetForImage->updateImage();
-            
-            size_t found{ dirictoriName.toStdString().find_last_of(".") };
-            QString fileName{ QString::fromStdString(dirictoriName.toStdString().erase(found, dirictoriName.size() - 1)) + ".txt" };
-            if (!saveDirektoryForLabel.isNull())
-            {
-                found = fileName.toStdString().find_last_of("/\\");
-                fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
-                QString fileNameBufer{ fileName };
-                fileName = saveDirektoryForLabel + '/' + fileNameBufer;
-            }
-            
-            loadMarking(fileName.toLocal8Bit().toStdString());
+            loadMarking(markupFile.toLocal8Bit().toStdString());
         }
     }
-    isUpdateImage = false;
+    isUpdateFrame = false;
 }
+
+cv::Mat QtWidgetForMarkingImage::getFirstFrame(const QString videoName)
+{
+    cv::VideoCapture video{ videoName.toLocal8Bit().toStdString() };
+    cv::Mat outFrame{};
+    if (video.isOpened())
+    {
+        video.set(cv::CAP_PROP_POS_FRAMES, 0);
+        video >> outFrame;
+        return outFrame;
+    }
+    else
+    {
+        throw QString("Failed to load video: " + videoName);
+    }
+}
+
+//void QtWidgetForMarkingImage::setActivImage(int const newActivImageId)
+//{
+//    /*for (; markupObjects_.size() > 0;)
+//    {
+//        slot_delRect();
+//    }
+//    if (quantityFiles > 0)
+//    {
+//        filesNamesList[activFileId].setStyleSheet("");
+//        filesNamesList[newActivImageId].setStyleSheet("border : 1px solid red;");
+//        activFileId = newActivImageId;
+//        QString dirictoriName{ filesNamesList[newActivImageId].getImageName() };
+//        
+//        cv::Mat buferImage{ cv::imread(dirictoriName.toLocal8Bit().toStdString()) };
+//        if (!buferImage.empty())
+//        {
+//            activImage_.updateFrame(buferImage);
+//            activImage_.setStatusFrame(false);
+//            if (setCustomSize)
+//                resizeActivImage();
+//            ui.widgetForImage->setActivFrame(activImage_);
+//            ui.widgetForImage->updateImage();
+//            
+//
+//
+//            size_t found{ dirictoriName.toStdString().find_last_of(".") };
+//            QString fileName{ QString::fromStdString(dirictoriName.toStdString().erase(found, dirictoriName.size() - 1)) + ".txt" };
+//            if (!saveDirektoryForLabel.isNull())
+//            {
+//                found = fileName.toStdString().find_last_of("/\\");
+//                fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
+//                QString fileNameBufer{ fileName };
+//                fileName = saveDirektoryForLabel + '/' + fileNameBufer;
+//            }
+//            
+//            loadMarking(fileName.toLocal8Bit().toStdString());
+//        }
+//    }
+//    isUpdateFrame = false;*/
+//}
+
 
 void QtWidgetForMarkingImage::resizeActivImage()
 {
@@ -156,17 +240,17 @@ void QtWidgetForMarkingImage::saveMarking()
 void QtWidgetForMarkingImage::slot_previousImage()
 {
     if (activFileId == 0)
-        setActivImage(quantityFiles-1);
+        setActivFile(quantityFiles-1);
     else
-        setActivImage(activFileId-1);
+        setActivFile(activFileId-1);
 }
 
 void QtWidgetForMarkingImage::slot_nextImage()
 {
     if (activFileId == quantityFiles-1)
-        setActivImage(0);
+        setActivFile(0);
     else
-        setActivImage(activFileId+1);
+        setActivFile(activFileId+1);
 }
 
 void QtWidgetForMarkingImage::slot_changeSizeRB()
@@ -187,7 +271,7 @@ void QtWidgetForMarkingImage::slot_changeSizeRB()
         ui.label_customWidth->setEnabled(true);
         setCustomSize = true;
     }
-    setActivImage(activFileId);
+    setActivFile(activFileId);
 }
 
 std::string QtWidgetForMarkingImage::setSaveNameForImage()
@@ -391,7 +475,7 @@ void QtWidgetForMarkingImage::slot_changeSaveNameRB()
 
 void QtWidgetForMarkingImage::slot_activateImage(int i)
 {
-    setActivImage(i);
+    setActivFile(i);
 }
 
 void QtWidgetForMarkingImage::slot_addMarkupObject()
@@ -480,7 +564,7 @@ void QtWidgetForMarkingImage::slot_delRect()
 
 void QtWidgetForMarkingImage::slot_changeClassLabel()
 {
-    if (activMarkupObject_ != -1 && !isUpdateImage)
+    if (activMarkupObject_ != -1 && !isUpdateFrame)
     {
         markupObjects_[activMarkupObject_].setClass(ui.cb_classes->currentIndex());
         markupObjects_[activMarkupObject_].setType(0);
@@ -518,7 +602,7 @@ void QtWidgetForMarkingImage::slot_changeTypes(const QString& className)
 
 void QtWidgetForMarkingImage::slot_changeTypeLabel()
 {
-    if (activMarkupObject_ != -1 && !isUpdateImage)
+    if (activMarkupObject_ != -1 && !isUpdateFrame)
     {
         markupObjects_[activMarkupObject_].setType(ui.cb_types->currentIndex());
     }
@@ -535,6 +619,7 @@ void QtWidgetForMarkingImage::slot_updateScale(float newScale)
 
 void QtWidgetForMarkingImage::slot_updateInputType()
 {
+    WorkMode oldMode{ activWorkMode };
     if (ui.rb_imageMode->isChecked())
     {
         activWorkMode = WorkMode::IMAGE;
@@ -543,5 +628,9 @@ void QtWidgetForMarkingImage::slot_updateInputType()
     {
         activWorkMode = WorkMode::VIDEO;
     }
-    clearFileList();
+    if (activWorkMode != oldMode)
+    {
+        clearFileList();
+        ui.widgetForImage->clearDisplay();
+    }
 }
