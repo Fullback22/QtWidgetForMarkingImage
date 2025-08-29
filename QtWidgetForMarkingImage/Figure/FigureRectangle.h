@@ -25,6 +25,7 @@ protected:
     void move(const float dx, const float dy);
 
 public:
+    static FigureRectangle* createRectangel(float const x, float const y, float const width, float const heidth);
     void Delete() override;
     void draw(QPixmap& background) const override;
     bool contains(const QPoint& point) const override;

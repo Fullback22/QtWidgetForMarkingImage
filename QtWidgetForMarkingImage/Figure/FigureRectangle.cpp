@@ -8,6 +8,11 @@ FigureRectangle::FigureRectangle(float const x, float const y, float const width
 {
 }
 
+FigureRectangle* FigureRectangle::createRectangel(float const x, float const y, float const width, float const heidth)
+{
+	return new FigureRectangle(x, y, width, heidth);
+}
+
 void FigureRectangle::Delete()
 {
 	delete this;

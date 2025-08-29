@@ -142,7 +142,7 @@ void QtWidgetForMarkingImage::saveMarking()
     for (size_t i{ }; i < markupObjects_.size(); ++i)
     {
         limitRect = markupObjects_[i].position;
-        objectCoordinate << markupObjects_[i].getClass() + 1 << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
+        objectCoordinate << markupObjects_[i].getClass() << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
             << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
     }
     cv::imwrite(saveNameForImage, activImage_.getMat());
@@ -206,12 +206,12 @@ std::string QtWidgetForMarkingImage::setSaveNameForImage()
     {
         std::size_t found = newLabel[activImageId].getImageName().toStdString().find_last_of("/\\");
         saveName = QString::fromStdString(newLabel[activImageId].getImageName().toStdString().substr(found + 1));
-        found = saveName.toStdString().find_last_of(".");
-        saveName = QString::fromStdString(saveName.toStdString().erase(found, saveName.size()-1));
+        //found = saveName.toStdString().find_last_of(".");
+        //saveName = QString::fromStdString(saveName.toStdString().erase(found, saveName.size()-1));
     }
     if (!saveDirektoryForImage.isNull())
         saveName = saveDirektoryForImage + QString("/") + saveName;
-    saveName += QString(".png");
+    //saveName += QString(".png");
     return saveName.toLocal8Bit().toStdString();
 }
 
@@ -265,7 +265,7 @@ void QtWidgetForMarkingImage::parsLineToOjectParams(const std::string& line, Mar
         {
         case 0:
         {
-            int classId{ std::atoi(temp.c_str()) - 1 };
+            int classId{ std::atoi(temp.c_str()) };
             object.setClass(classId);
             ui.cb_classes->setCurrentIndex(classId);
             break;

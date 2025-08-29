@@ -2,7 +2,7 @@
 
 MarkupObject::MarkupObject()
 {
-	position = Rectangel(0, 0, 1, 1);
+	position = FigureRectangle::createRectangel(0, 0, 1, 1);
 }
 
 MarkupObject::~MarkupObject()
