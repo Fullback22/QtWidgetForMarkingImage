@@ -8,7 +8,7 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     LOG.logMessege("app start", LogLevel::_INFO_);
     ui.setupUi(this);
     loadClassifirs();
-   
+    ui.widgetVideoTimeline->hide();
     connect(ui.rb_imageMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
     connect(ui.rb_videoMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
 
@@ -41,6 +41,8 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
 
     connect(ui.cb_classes, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeClassLabel);
     connect(ui.cb_types, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeTypeLabel);
+
+    connect(ui.widgetVideoTimeline, &QVideoNavigation::changeFrameNumber, this, &QtWidgetForMarkingImage::slot_setActivFrame);
 
     ui.pb_changeType->hide();
     ui.PB_changeClassLabel->hide();
@@ -585,14 +587,21 @@ void QtWidgetForMarkingImage::slot_updateInputType()
     if (ui.rb_imageMode->isChecked())
     {
         activWorkMode = WorkMode::IMAGE;
+        ui.widgetVideoTimeline->hide();
     }
     else if (ui.rb_videoMode->isChecked())
     {
         activWorkMode = WorkMode::VIDEO;
+        ui.widgetVideoTimeline->show();
     }
     if (activWorkMode != oldMode)
     {
         clearFileList();
         ui.widgetForImage->clearDisplay();
     }
+}
+
+void QtWidgetForMarkingImage::slot_setActivFrame()
+{
+    ui.widgetForImage.
 }

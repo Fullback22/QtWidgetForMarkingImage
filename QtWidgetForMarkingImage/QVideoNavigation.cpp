@@ -6,6 +6,8 @@ QVideoNavigation::QVideoNavigation(QWidget* parent)
 {
 	ui.setupUi(this);
 
+	
+
 	connect(ui.timeLine, &QScrollBar::valueChanged, this, &QVideoNavigation::slot_moveTimeLine);
 	connect(ui.le_frameNumber, &QLineEdit::textChanged, this, &QVideoNavigation::slot_changeFrame);
 
@@ -26,17 +28,24 @@ void QVideoNavigation::setVideo(const QString& fileName)
 
 	quantityFrame = videoStream.get(cv::CAP_PROP_FRAME_COUNT);
 	frameValidator->setBottom(0);
-	frameValidator->setTop(quantityFrame);
+	frameValidator->setTop(quantityFrame - 1);
 	ui.le_frameNumber->setValidator(frameValidator);
 
-	ui.timeLine->setMaximum(quantityFrame);
+	ui.timeLine->setMaximum(quantityFrame - 1);
+	ui.timeLine->update();
 
+	moveCoefficient = static_cast<double>(ui.timeLine->size().width() - ui.labe_activFrame->width()) / (quantityFrame - 1);
 	ui.le_frameNumber->setText(QString::number(0));
+}
 
+cv::Mat QVideoNavigation::getActivFrame()
+{
+	return activFrame;
+}
 
-	numberActivFrame = 0;
-	setActivFrame();
-	setFrameToLabel();
+int QVideoNavigation::getActivFrameNumber()
+{
+	return numberActivFrame;
 }
 
 void QVideoNavigation::setFrameToLabel()
@@ -53,19 +62,47 @@ void QVideoNavigation::setActivFrame()
 	{
 		videoStream.set(cv::CAP_PROP_POS_FRAMES, numberActivFrame);
 		videoStream >> activFrame;
-		emit changeFrameNumber(numberActivFrame);
+		emit changeFrameNumber();
 	}
+}
+
+void QVideoNavigation::resizeEvent(QResizeEvent* event)
+{
+	moveCoefficient = static_cast<double>(ui.timeLine->size().width() - ui.labe_activFrame->width()) / (quantityFrame - 1);
+	ui.labe_activFrame->move(numberActivFrame * moveCoefficient, 0);
 }
 
 void QVideoNavigation::slot_moveTimeLine(const int number)
 {
+	moveTimeLine = true;
 	ui.le_frameNumber->setText(QString::number(number));
 }
 
-void QVideoNavigation::slot_changeFrame(const int number)
+void QVideoNavigation::slot_changeFrame(const QString& text)
 {
-	numberActivFrame = number;
-	setActivFrame();
-	setFrameToLabel();
+	unsigned int newFrameNumber{ static_cast<unsigned int>(text.toInt()) };
+	if (newFrameNumber > quantityFrame)
+	{
+		ui.le_frameNumber->setText(QString::number(numberActivFrame));
+	}
+	else if (newFrameNumber != numberActivFrame)
+	{
+		numberActivFrame = newFrameNumber;
+		setActivFrame();
+		setFrameToLabel();
+		ui.le_frameNumber->setText(QString::number(numberActivFrame));
+		if (!moveTimeLine)
+		{
+			ui.timeLine->setSliderPosition(numberActivFrame);
+		}
+		moveTimeLine = false;
+		ui.labe_activFrame->move(numberActivFrame* moveCoefficient, 0);
+		//QPoint p = ui.labe_activFrame->pos();
+		//update();
+	}
+	else
+	{
+		
+	}
 }
 

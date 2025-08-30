@@ -85,4 +85,5 @@ public slots:
     void slot_changeTypeLabel();
     void slot_updateScale(float newScale);
     void slot_updateInputType();
+    void slot_setActivFrame();
 };

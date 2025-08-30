@@ -4,6 +4,8 @@
 #include <opencv2/opencv.hpp>
 
 #include <QWidget>
+#include <qstyle.h>
+#include <qstyleoption.h>
 #include <qvalidator.h>
 #include "ui_QVideoNavigation.h"
 
@@ -17,18 +19,22 @@ public:
 	
 	void setVideo(const QString& fileName);
 	cv::Mat getActivFrame();
+	int getActivFrameNumber();
 private:
 	Ui::QVideoNavigationClass ui;
 	unsigned int quantityFrame{};
-	unsigned int numberActivFrame{};
+	unsigned int numberActivFrame{1};
 	QIntValidator* frameValidator{};
 	cv::Mat activFrame{};
 	cv::VideoCapture videoStream{};
+	bool moveTimeLine{ false };
+	double moveCoefficient{};
 
 	void setFrameToLabel();
 	void setActivFrame();
+	void resizeEvent(QResizeEvent* event);
 private slots:
-	void slot_changeFrame(const int number);
+	void slot_changeFrame(const QString& text);
 	void slot_moveTimeLine(const int number);
 
 signals:
