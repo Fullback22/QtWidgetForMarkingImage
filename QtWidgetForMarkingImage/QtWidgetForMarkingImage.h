@@ -63,6 +63,9 @@ private:
     void clearFileList();
     void chooseProcessedImages();
     void chooseProcessedVideos();
+    void updateVideoFrame();
+    
+
 public slots:
     void slot_chooseProcessedFiles();
     void slot_previousImage();

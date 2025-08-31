@@ -88,12 +88,13 @@ void QtWidgetForMarkingImage::initScrollArea_withFileNames(QStringList& const fi
 
 QString QtWidgetForMarkingImage::fileNameForMarkingImage(const QString pathName)
 {
-    size_t found{ pathName.toStdString().find_last_of(".") };
-    QString fileName{ QString::fromStdString(pathName.toStdString().erase(found, pathName.size() - 1)) + ".txt" };
+    int found{ pathName.lastIndexOf(".") };
+    QString fileName{ pathName.mid(0, found) + ".txt" };
+
     if (!saveDirektoryForLabel.isNull())
     {
-        found = fileName.toStdString().find_last_of("/\\");
-        fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
+        found = fileName.lastIndexOf("/");
+        fileName = fileName.mid(found + 1);
         fileName = saveDirektoryForLabel + '/' + fileName;
     }
     return fileName;
@@ -101,15 +102,15 @@ QString QtWidgetForMarkingImage::fileNameForMarkingImage(const QString pathName)
 
 QString QtWidgetForMarkingImage::fileNameForMarkingVideo(const QString pathName, const int frameNumber)
 {
-    size_t found{ pathName.toStdString().find_last_of(".") };
-    QString fileName{ QString::fromStdString(pathName.toStdString().erase(found, pathName.size() - 1)) }; 
+    int found{ pathName.lastIndexOf(".") };
+    QString fileName{ pathName.mid(0, found) };
     fileName += "_" + QString::number(frameNumber);
     fileName += ".txt";
 
     if (!saveDirektoryForLabel.isNull())
     {
-        found = fileName.toStdString().find_last_of("/\\");
-        fileName = QString::fromStdString(fileName.toStdString().substr(found + 1));
+        found = fileName.lastIndexOf("/");
+        fileName = fileName.mid(found + 1);
         fileName = saveDirektoryForLabel + '/' + fileName;
     }
     return fileName;
@@ -187,34 +188,54 @@ void QtWidgetForMarkingImage::saveMarking()
 {
     std::string saveNameForImage{ setSaveNameForImage() };
     std::string saveNameForLabel{ setSaveNameForLabel(saveNameForImage) };
-    std::ofstream objectCoordinate(saveNameForLabel, std::ios_base::out | std::ios_base::trunc);
-    FigureRectangle* limitRect{};
-    
-    cv::Size imageSize{ activImage_.getMat().size() };
-    for (size_t i{ }; i < markupObjects_.size(); ++i)
+    if (markupObjects_.size() > 0)
     {
-        limitRect = markupObjects_[i].position;
-        objectCoordinate << markupObjects_[i].getClass() << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
-            << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
+        std::ofstream objectCoordinate(saveNameForLabel, std::ios_base::out | std::ios_base::trunc);
+        FigureRectangle* limitRect{};
+
+        cv::Size imageSize{ activImage_.getMat().size() };
+        for (size_t i{ }; i < markupObjects_.size(); ++i)
+        {
+            limitRect = markupObjects_[i].position;
+            objectCoordinate << markupObjects_[i].getClass() << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
+                << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
+        }
+        cv::imwrite(saveNameForImage, activImage_.getMat());
+        objectCoordinate.close();
     }
-    cv::imwrite(saveNameForImage, activImage_.getMat());
-    objectCoordinate.close();
 }
 
 void QtWidgetForMarkingImage::slot_previousImage()
 {
     if (activFileId == 0)
-        setActivFile(quantityFiles-1);
+        setActivFile(quantityFiles - 1);
     else
-        setActivFile(activFileId-1);
+        setActivFile(activFileId - 1);
 }
 
 void QtWidgetForMarkingImage::slot_nextImage()
 {
-    if (activFileId == quantityFiles-1)
-        setActivFile(0);
-    else
-        setActivFile(activFileId+1);
+    if (activWorkMode == WorkMode::IMAGE)
+    {
+        if (activFileId == quantityFiles - 1)
+            setActivFile(0);
+        else
+            setActivFile(activFileId + 1);
+    }
+    else if (activWorkMode == WorkMode::VIDEO)
+    {
+        if (ui.widgetVideoTimeline->nextFrame())
+        {
+            updateVideoFrame();
+        }
+        else
+        {
+            if (activFileId == quantityFiles - 1)
+                setActivFile(0);
+            else
+                setActivFile(activFileId + 1);
+        }
+    }
 }
 
 void QtWidgetForMarkingImage::slot_changeSizeRB()
@@ -239,7 +260,7 @@ void QtWidgetForMarkingImage::slot_changeSizeRB()
 }
 
 std::string QtWidgetForMarkingImage::setSaveNameForImage()
-{
+{ 
     QString saveName{};
     if (setCustomName)
     {
@@ -256,14 +277,34 @@ std::string QtWidgetForMarkingImage::setSaveNameForImage()
     }
     else
     {
-        std::size_t found = filesNamesList[activFileId].getImageName().toStdString().find_last_of("/\\");
-        saveName = QString::fromStdString(filesNamesList[activFileId].getImageName().toStdString().substr(found + 1));
-        //found = saveName.toStdString().find_last_of(".");
-        //saveName = QString::fromStdString(saveName.toStdString().erase(found, saveName.size()-1));
+        QString dsf{ filesNamesList[activFileId].getImageName() };
+        std::size_t found = filesNamesList[activFileId].getImageName().lastIndexOf("/");
+        saveName = filesNamesList[activFileId].getImageName().mid(found + 1);
     }
+
+    if (activWorkMode == WorkMode::VIDEO)
+    {
+        if (!setCustomName)
+        {
+            std::size_t found = saveName.lastIndexOf(".");
+            saveName = saveName.mid(0, found);
+        }
+        saveName += "_" + QString::number(ui.widgetVideoTimeline->getActivFrameNumber());
+        saveName += QString(".png");
+    }
+
     if (!saveDirektoryForImage.isNull())
+    {
         saveName = saveDirektoryForImage + QString("/") + saveName;
-    //saveName += QString(".png");
+    }
+    else
+    {
+        std::size_t found = filesNamesList[activFileId].getImageName().lastIndexOf("/");
+        QString directory{ filesNamesList[activFileId].getImageName().mid(0, found + 1) };
+        saveName = directory + saveName;
+    }
+        
+
     return saveName.toLocal8Bit().toStdString();
 }
 
@@ -276,7 +317,10 @@ std::string QtWidgetForMarkingImage::setSaveNameForLabel(const std::string& imag
     if (!saveDirektoryForLabel.isNull())
     {
         found = saveName.find_last_of("/\\");
-        saveName.erase(0, found);
+        if (found != -1)
+            saveName.erase(0, found);
+        else
+            saveName = "/" + saveName;
         saveName = saveDirektoryForLabel.toLocal8Bit().toStdString() + saveName;
     }
     saveName += ".txt";
@@ -386,11 +430,39 @@ void QtWidgetForMarkingImage::chooseProcessedVideos()
     initScrollArea_withFileNames(videoNames);
 }
 
+void QtWidgetForMarkingImage::updateVideoFrame()
+{
+    isUpdateFrame = true;
+
+    QString pathName{ filesNamesList[activFileId].getImageName() };
+    QString markupFile{};
+    cv::Mat loadImage{ ui.widgetVideoTimeline->getActivFrame() };
+
+    markupFile = fileNameForMarkingVideo(pathName, ui.widgetVideoTimeline->getActivFrameNumber());
+
+    if (!loadImage.empty())
+    {
+        activImage_.updateFrame(loadImage);
+        activImage_.setStatusFrame(false);
+        if (setCustomSize)
+            resizeActivImage();
+        ui.widgetForImage->setActivFrame(activImage_);
+        ui.widgetForImage->updateImage();
+        loadMarking(markupFile.toLocal8Bit().toStdString());
+    }
+
+    isUpdateFrame = false;
+}
+
 void QtWidgetForMarkingImage::loadMarking(const std::string& fileName)
 {
     std::ifstream fileWithMarks{ fileName, std::ios::in };
     if (fileWithMarks.is_open())
     {
+        for (; markupObjects_.size() > 0;)
+        {
+            slot_delRect();
+        }
         std::string line{};
         while (std::getline(fileWithMarks, line))
         {
@@ -464,8 +536,7 @@ void QtWidgetForMarkingImage::slot_addMarkupObject()
 void QtWidgetForMarkingImage::slot_markingAndSaveImage()
 {
     saveMarking();
-    if (activFileId + 1 != quantityFiles)
-        slot_nextImage();
+    slot_nextImage();
 }
 
 void QtWidgetForMarkingImage::slot_chooseSaveDirectoryForImage()
@@ -603,5 +674,5 @@ void QtWidgetForMarkingImage::slot_updateInputType()
 
 void QtWidgetForMarkingImage::slot_setActivFrame()
 {
-    ui.widgetForImage.
+    updateVideoFrame();
 }

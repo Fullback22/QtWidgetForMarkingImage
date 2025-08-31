@@ -48,6 +48,26 @@ int QVideoNavigation::getActivFrameNumber()
 	return numberActivFrame;
 }
 
+bool QVideoNavigation::nextFrame()
+{
+	if (numberActivFrame + 1 < quantityFrame)
+	{
+		ui.le_frameNumber->setText(QString::number(numberActivFrame + 1));
+		return true;
+	}
+	return false;
+}
+
+bool QVideoNavigation::previuFrame()
+{
+	if (numberActivFrame > 0)
+	{
+		ui.le_frameNumber->setText(QString::number(numberActivFrame - 1));
+		return true;
+	}
+	return false;
+}
+
 void QVideoNavigation::setFrameToLabel()
 {
 	cv::Size labelSize{ ui.labe_activFrame->minimumWidth(), ui.labe_activFrame->minimumHeight() };
@@ -97,8 +117,6 @@ void QVideoNavigation::slot_changeFrame(const QString& text)
 		}
 		moveTimeLine = false;
 		ui.labe_activFrame->move(numberActivFrame* moveCoefficient, 0);
-		//QPoint p = ui.labe_activFrame->pos();
-		//update();
 	}
 	else
 	{

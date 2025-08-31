@@ -20,6 +20,8 @@ public:
 	void setVideo(const QString& fileName);
 	cv::Mat getActivFrame();
 	int getActivFrameNumber();
+	bool nextFrame();
+	bool previuFrame();
 private:
 	Ui::QVideoNavigationClass ui;
 	unsigned int quantityFrame{};
