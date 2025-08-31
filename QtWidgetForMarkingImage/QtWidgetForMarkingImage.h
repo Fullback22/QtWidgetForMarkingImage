@@ -65,7 +65,7 @@ private:
     void chooseProcessedVideos();
     void updateVideoFrame();
     
-
+    void connectOnStart();
 public slots:
     void slot_chooseProcessedFiles();
     void slot_previousImage();

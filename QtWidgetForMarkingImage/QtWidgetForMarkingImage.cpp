@@ -9,42 +9,8 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     ui.setupUi(this);
     loadClassifirs();
     ui.widgetVideoTimeline->hide();
-    connect(ui.rb_imageMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
-    connect(ui.rb_videoMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
 
-    connect(ui.widgetForImage, &QtGuiDisplay::newActivScale, this, &QtWidgetForMarkingImage::slot_updateScale);
-    connect(ui.PB_chooseImage, SIGNAL(clicked()), this, SLOT(slot_chooseProcessedFiles()));
-    connect(ui.PB_previousImage, SIGNAL(clicked()), this, SLOT(slot_previousImage()));
-    connect(ui.PB_nextImage, SIGNAL(clicked()), this, SLOT(slot_nextImage()));
-
-    connect(ui.cb_classes, &QComboBox::currentTextChanged, this, &QtWidgetForMarkingImage::slot_changeTypes);
-    //connect(ui.PB_changeClassLabel, SIGNAL(clicked()), this, SLOT(slot_changeClassLabel()));
-    //connect(ui.pb_changeType, SIGNAL(clicked()), this, SLOT(slot_changeTypeLabel()));
-    connect(ui.PB_addRectangel, SIGNAL(clicked()), this, SLOT(slot_addMarkupObject()));
-    connect(ui.PB_deleteRectangel, SIGNAL(clicked()), this, SLOT(slot_delRect()));
-    connect(ui.PB_markingImage, SIGNAL(clicked()), this, SLOT(slot_markingAndSaveImage()));
-
-    connect(ui.RB_customSize, SIGNAL(clicked()), this, SLOT(slot_changeSizeRB()));
-    connect(ui.RB_originalSize, SIGNAL(clicked()), this, SLOT(slot_changeSizeRB()));
-    connect(ui.LE_newHeigth, SIGNAL(textChanged(QString)), this, SLOT(slot_changeImageSize()));
-    connect(ui.LE_newWidth, SIGNAL(textChanged(QString)), this, SLOT(slot_changeImageSize()));
-
-    connect(ui.RB_originalName, SIGNAL(clicked()), this, SLOT(slot_changeSaveNameRB()));
-    connect(ui.RB_customName, SIGNAL(clicked()), this, SLOT(slot_changeSaveNameRB()));
-    connect(ui.le_saveDirectoryImage, SIGNAL(textChanged(QString)), this, SLOT(slot_setSaveDirectoryForImage(QString)));
-    connect(ui.le_saveDirectoryLabel, SIGNAL(textChanged(QString)), this, SLOT(slot_setSaveDirectoryForLabel(QString)));
-    connect(ui.LE_sequenceStart, SIGNAL(textChanged(QString)), this, SLOT(slot_changeStartIterator(QString)));
-    connect(ui.pb_setSaveDirectoryForImage, SIGNAL(clicked()), this, SLOT(slot_chooseSaveDirectoryForImage()));
-    connect(ui.pb_setSaveDirectoryForLabel, SIGNAL(clicked()), this, SLOT(slot_chooseSaveDirectoryForLabel()));
-
-    connect(ui.widgetForImage, &QtGuiDisplay::newActivFigure, this, &QtWidgetForMarkingImage::slot_setActivMarkupObject);
-
-    connect(ui.cb_classes, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeClassLabel);
-    connect(ui.cb_types, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeTypeLabel);
-
-    connect(ui.widgetVideoTimeline, &QVideoNavigation::changeFrameNumber, this, &QtWidgetForMarkingImage::slot_setActivFrame);
-    int dfl;
-
+    connectOnStart();
     ui.pb_changeType->hide();
     ui.PB_changeClassLabel->hide();
 }
@@ -80,7 +46,7 @@ void QtWidgetForMarkingImage::initScrollArea_withFileNames(QStringList& const fi
     quantityFiles = fileNames.size();
     for (size_t i{ 0 }; i < quantityFiles; ++i)
     {
-        connect(&filesNamesList[i], SIGNAL(mousePres(int)), this, SLOT(slot_activateImage(int)));
+        connect(&filesNamesList[i], &QtWidgetsImageName::mousePres, this, &QtWidgetForMarkingImage::slot_activateImage);
         filesNamesList[i].setImageName(fileNames[i]);
         filesNamesList[i].setId(i);
         ui.VL_withImageName->addWidget(&filesNamesList[i]);
@@ -453,6 +419,44 @@ void QtWidgetForMarkingImage::updateVideoFrame()
     }
 
     isUpdateFrame = false;
+}
+
+void QtWidgetForMarkingImage::connectOnStart()
+{
+    connect(ui.rb_imageMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
+    connect(ui.rb_videoMode, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_updateInputType);
+
+    connect(ui.widgetForImage, &QtGuiDisplay::newActivScale, this, &QtWidgetForMarkingImage::slot_updateScale);
+    connect(ui.PB_chooseImage, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_chooseProcessedFiles);
+    connect(ui.PB_previousImage, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_previousImage);
+    connect(ui.PB_nextImage, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_nextImage);
+
+    connect(ui.cb_classes, &QComboBox::currentTextChanged, this, &QtWidgetForMarkingImage::slot_changeTypes);
+    //connect(ui.PB_changeClassLabel, SIGNAL(clicked()), this, SLOT(slot_changeClassLabel()));
+    //connect(ui.pb_changeType, SIGNAL(clicked()), this, SLOT(slot_changeTypeLabel()));
+    connect(ui.PB_addRectangel, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_addMarkupObject);
+    connect(ui.PB_deleteRectangel, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_delRect);
+    connect(ui.PB_markingImage, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_markingAndSaveImage);
+
+    connect(ui.RB_customSize, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_changeSizeRB);
+    connect(ui.RB_originalSize, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_changeSizeRB);
+    connect(ui.LE_newHeigth, &QLineEdit::textChanged, this, &QtWidgetForMarkingImage::slot_changeImageSize);
+    connect(ui.LE_newWidth, &QLineEdit::textChanged, this, &QtWidgetForMarkingImage::slot_changeImageSize);
+
+    connect(ui.RB_originalName, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_changeSaveNameRB);
+    connect(ui.RB_customName, &QRadioButton::released, this, &QtWidgetForMarkingImage::slot_changeSaveNameRB);
+    connect(ui.le_saveDirectoryImage, &QLineEdit::textChanged, this, &QtWidgetForMarkingImage::slot_setSaveDirectoryForImage);
+    connect(ui.le_saveDirectoryLabel, &QLineEdit::textChanged, this, &QtWidgetForMarkingImage::slot_setSaveDirectoryForLabel);
+    connect(ui.LE_sequenceStart, &QLineEdit::textChanged, this, &QtWidgetForMarkingImage::slot_changeStartIterator);
+    connect(ui.pb_setSaveDirectoryForImage, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_chooseSaveDirectoryForImage);
+    connect(ui.pb_setSaveDirectoryForLabel, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_chooseSaveDirectoryForLabel);
+
+    connect(ui.widgetForImage, &QtGuiDisplay::newActivFigure, this, &QtWidgetForMarkingImage::slot_setActivMarkupObject);
+
+    connect(ui.cb_classes, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeClassLabel);
+    connect(ui.cb_types, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeTypeLabel);
+
+    connect(ui.widgetVideoTimeline, &QVideoNavigation::changeFrameNumber, this, &QtWidgetForMarkingImage::slot_setActivFrame);
 }
 
 void QtWidgetForMarkingImage::loadMarking(const std::string& fileName)
