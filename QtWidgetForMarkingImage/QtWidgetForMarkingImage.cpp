@@ -174,10 +174,28 @@ void QtWidgetForMarkingImage::saveMarking()
 
 void QtWidgetForMarkingImage::slot_previousImage()
 {
-    if (activFileId == 0)
-        setActivFile(quantityFiles - 1);
-    else
-        setActivFile(activFileId - 1);
+    if (activWorkMode == WorkMode::IMAGE)
+    {
+        if (activFileId == 0)
+            setActivFile(quantityFiles - 1);
+        else
+            setActivFile(activFileId - 1);
+    }
+    else if (activWorkMode == WorkMode::VIDEO)
+    {
+        if (ui.widgetVideoTimeline->previousFrame())
+        {
+            updateVideoFrame();
+        }
+        else
+        {
+            if (activFileId == 0)
+                setActivFile(quantityFiles - 1);
+            else
+                setActivFile(activFileId - 1);
+        }
+    }
+
 }
 
 void QtWidgetForMarkingImage::slot_nextImage()

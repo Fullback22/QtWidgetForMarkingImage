@@ -21,7 +21,7 @@ public:
 	cv::Mat getActivFrame();
 	int getActivFrameNumber();
 	bool nextFrame();
-	bool previuFrame();
+	bool previousFrame();
 private:
 	Ui::QVideoNavigationClass ui;
 	unsigned int quantityFrame{};

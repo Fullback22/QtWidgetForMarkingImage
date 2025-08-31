@@ -54,7 +54,7 @@ bool QVideoNavigation::nextFrame()
 	return false;
 }
 
-bool QVideoNavigation::previuFrame()
+bool QVideoNavigation::previousFrame()
 {
 	if (numberActivFrame > 0)
 	{
