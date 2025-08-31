@@ -6,16 +6,12 @@ QVideoNavigation::QVideoNavigation(QWidget* parent)
 {
 	ui.setupUi(this);
 
-	
-
 	connect(ui.timeLine, &QScrollBar::valueChanged, this, &QVideoNavigation::slot_moveTimeLine);
 	connect(ui.le_frameNumber, &QLineEdit::textChanged, this, &QVideoNavigation::slot_changeFrame);
-
 }
 
 QVideoNavigation::~QVideoNavigation()
 {
-
 }
 
 void QVideoNavigation::setVideo(const QString& fileName)
@@ -117,10 +113,6 @@ void QVideoNavigation::slot_changeFrame(const QString& text)
 		}
 		moveTimeLine = false;
 		ui.labe_activFrame->move(numberActivFrame* moveCoefficient, 0);
-	}
-	else
-	{
-		
 	}
 }
 
