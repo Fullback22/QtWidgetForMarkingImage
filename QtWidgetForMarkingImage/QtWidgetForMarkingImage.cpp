@@ -43,6 +43,7 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     connect(ui.cb_types, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeTypeLabel);
 
     connect(ui.widgetVideoTimeline, &QVideoNavigation::changeFrameNumber, this, &QtWidgetForMarkingImage::slot_setActivFrame);
+    int dfl;
 
     ui.pb_changeType->hide();
     ui.PB_changeClassLabel->hide();
