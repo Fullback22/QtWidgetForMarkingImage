@@ -1,4 +1,4 @@
-#include "QtWidgetForMarkingImage.h"
+﻿#include "QtWidgetForMarkingImage.h"
 
 QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     : QWidget(parent),
@@ -88,7 +88,7 @@ void QtWidgetForMarkingImage::initScrollArea_withFileNames(QStringList& const fi
 
 QString QtWidgetForMarkingImage::fileNameForMarkingImage(const QString pathName)
 {
-    int found{ pathName.lastIndexOf(".") };
+    size_t found{ static_cast<size_t>(pathName.lastIndexOf(".")) };
     QString fileName{ pathName.mid(0, found) + ".txt" };
 
     if (!saveDirektoryForLabel.isNull())
@@ -102,7 +102,7 @@ QString QtWidgetForMarkingImage::fileNameForMarkingImage(const QString pathName)
 
 QString QtWidgetForMarkingImage::fileNameForMarkingVideo(const QString pathName, const int frameNumber)
 {
-    int found{ pathName.lastIndexOf(".") };
+    size_t found{ static_cast<size_t>(pathName.lastIndexOf(".")) };
     QString fileName{ pathName.mid(0, found) };
     fileName += "_" + QString::number(frameNumber);
     fileName += ".txt";
@@ -131,26 +131,32 @@ void QtWidgetForMarkingImage::setActivFile(int const newActivFileId)
         QString pathName{ filesNamesList[newActivFileId].getImageName() };
         QString markupFile{};
         cv::Mat loadImage{};
-        if (activWorkMode == WorkMode::IMAGE)
-        {
+        try {
+            if (activWorkMode == WorkMode::IMAGE)
+            {
             loadImage = cv::imread(pathName.toLocal8Bit().toStdString());
-            markupFile = fileNameForMarkingImage(pathName);
+                markupFile = fileNameForMarkingImage(pathName);
+            }
+            else if (activWorkMode == WorkMode::VIDEO)
+            {
+                loadImage = getFirstFrame(pathName);
+                ui.widgetVideoTimeline->setVideo(pathName);
+                markupFile = fileNameForMarkingVideo(pathName, 0);
+            }
+            if (!loadImage.empty())
+            {
+                activImage_.updateFrame(loadImage);
+                activImage_.setStatusFrame(false);
+                if (setCustomSize)
+                    resizeActivImage();
+                ui.widgetForImage->setActivFrame(activImage_);
+                ui.widgetForImage->updateImage();
+                loadMarking(markupFile.toLocal8Bit().toStdString());
+            }
         }
-        else if (activWorkMode == WorkMode::VIDEO)
+        catch (...)
         {
-            loadImage = getFirstFrame(pathName);
-            ui.widgetVideoTimeline->setVideo(pathName);
-            markupFile = fileNameForMarkingVideo(pathName, 0);
-        }
-        if (!loadImage.empty())
-        {
-            activImage_.updateFrame(loadImage);
-            activImage_.setStatusFrame(false);
-            if (setCustomSize)
-                resizeActivImage();
-            ui.widgetForImage->setActivFrame(activImage_);
-            ui.widgetForImage->updateImage();
-            loadMarking(markupFile.toLocal8Bit().toStdString());
+
         }
     }
     isUpdateFrame = false;
@@ -158,7 +164,7 @@ void QtWidgetForMarkingImage::setActivFile(int const newActivFileId)
 
 cv::Mat QtWidgetForMarkingImage::getFirstFrame(const QString videoName)
 {
-    cv::VideoCapture video{ videoName.toLocal8Bit().toStdString() };
+    cv::VideoCapture video{ videoName.toUtf8().toStdString() };
     cv::Mat outFrame{};
     if (video.isOpened())
     {
@@ -277,7 +283,6 @@ std::string QtWidgetForMarkingImage::setSaveNameForImage()
     }
     else
     {
-        QString dsf{ filesNamesList[activFileId].getImageName() };
         std::size_t found = filesNamesList[activFileId].getImageName().lastIndexOf("/");
         saveName = filesNamesList[activFileId].getImageName().mid(found + 1);
     }
@@ -303,9 +308,8 @@ std::string QtWidgetForMarkingImage::setSaveNameForImage()
         QString directory{ filesNamesList[activFileId].getImageName().mid(0, found + 1) };
         saveName = directory + saveName;
     }
-        
 
-    return saveName.toLocal8Bit().toStdString();
+    return saveName.toUtf8().toStdString();
 }
 
 std::string QtWidgetForMarkingImage::setSaveNameForLabel(const std::string& imageName)
@@ -333,13 +337,14 @@ void QtWidgetForMarkingImage::loadClassifirs()
         classLabels.setClassifier("classes/classes.txt");
         for (size_t i{}; i < classLabels.size(); ++i)
         {
+            classLabels[i] = QString::fromUtf8(classLabels[i].c_str()).toLocal8Bit().toStdString();
             ui.cb_classes->addItem(QString::fromLocal8Bit(classLabels[i].c_str()));
             typeClasses[classLabels[i]].setClassifier("classes/" + classLabels[i] + ".txt");
         }
         ui.cb_types->clear();
         for (size_t i{}; i < typeClasses[classLabels[ui.cb_classes->currentIndex()]].size(); ++i)
         {
-            ui.cb_types->addItem(QString::fromLocal8Bit(typeClasses[classLabels[ui.cb_classes->currentIndex()]][i].c_str()));
+            ui.cb_types->addItem(QString::fromUtf8(typeClasses[classLabels[ui.cb_classes->currentIndex()]][i].c_str()));
         }
         LOG.logMessege("classifire load", LogLevel::_INFO_);
     }
@@ -631,7 +636,7 @@ void QtWidgetForMarkingImage::slot_changeTypes(const QString& className)
     ui.cb_types->clear();
     for (size_t i{}; i < typeClasses[className.toLocal8Bit().toStdString()].size(); ++i)
     {
-        ui.cb_types->addItem(QString::fromLocal8Bit(typeClasses[className.toLocal8Bit().toStdString()][i].c_str()));
+        ui.cb_types->addItem(QString::fromUtf8(typeClasses[className.toLocal8Bit().toStdString()][i].c_str()));
     }
 }
 

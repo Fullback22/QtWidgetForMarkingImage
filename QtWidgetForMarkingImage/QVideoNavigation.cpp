@@ -1,4 +1,4 @@
-#include "QVideoNavigation.h"
+﻿#include "QVideoNavigation.h"
 
 QVideoNavigation::QVideoNavigation(QWidget* parent)
 	: QWidget(parent),
@@ -20,7 +20,7 @@ QVideoNavigation::~QVideoNavigation()
 
 void QVideoNavigation::setVideo(const QString& fileName)
 {
-	videoStream.open(fileName.toLocal8Bit().toStdString());
+	videoStream.open(fileName.toUtf8().toStdString());
 	if (!videoStream.isOpened())
 	{
 		throw QString("Failed to load video: " + fileName);
@@ -81,8 +81,14 @@ void QVideoNavigation::setActivFrame()
 	if (videoStream.isOpened())
 	{
 		videoStream.set(cv::CAP_PROP_POS_FRAMES, numberActivFrame);
-		videoStream >> activFrame;
-		emit changeFrameNumber();
+		cv::Mat buferFrame{};
+		videoStream >> buferFrame;
+		if (!buferFrame.empty())
+		{
+			activFrame = buferFrame;
+			emit changeFrameNumber();
+		}
+			
 	}
 }
 

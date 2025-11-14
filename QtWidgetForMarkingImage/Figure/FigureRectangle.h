@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "IFigure.h"
 class FigureRectangle : public IFigure
 {
@@ -8,8 +8,8 @@ private:
     float width_{ 1.0 };
     float heidth_{ 1.0 };
 
-    float deltaInsideBorder_{ 1.0 };
-    float deltaOutsideBorder_{ 5.0 };
+    float deltaInsideBorder_{ 3.0 };
+    float deltaOutsideBorder_{ 10.0 };
 
     QPen pen_{ QBrush{Qt::red}, 2 };
     FigureRectangle(float const x, float const y, float const width, float const heidth);
