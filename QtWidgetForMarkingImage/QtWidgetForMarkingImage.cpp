@@ -194,28 +194,26 @@ void QtWidgetForMarkingImage::saveMarking()
 {
     QString saveNameForImage{ setSaveNameForImage() };
     QString saveNameForLabel{ setSaveNameForLabel(saveNameForImage) };
-    //if (markupObjects_.size() > 0)
-    {
-        QString tempFilename{ "temp.txt" };
-        std::ofstream objectCoordinate(tempFilename.toStdString(), std::ios_base::out | std::ios_base::trunc);
-        FigureRectangle* limitRect{};
 
-        cv::Size imageSize{ activImage_.getMat().size() };
-        for (size_t i{ }; i < markupObjects_.size(); ++i)
-        {
-            limitRect = markupObjects_[i].position;
-            objectCoordinate << markupObjects_[i].getClass() << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
-                << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
-        }
-        objectCoordinate.close();
-        QFile::copy(tempFilename, saveNameForLabel);
-        QFile::remove(tempFilename);
-        
-        tempFilename = "temp.png";
-        cv::imwrite(tempFilename.toStdString(), activImage_.getMat());
-        QFile::copy(tempFilename, saveNameForImage);
-        QFile::remove(tempFilename);
+    QString tempFilename{ "temp.txt" };
+    std::ofstream objectCoordinate(tempFilename.toStdString(), std::ios_base::out | std::ios_base::trunc);
+    FigureRectangle* limitRect{};
+
+    cv::Size imageSize{ activImage_.getMat().size() };
+    for (size_t i{ }; i < markupObjects_.size(); ++i)
+    {
+        limitRect = markupObjects_[i].position;
+        objectCoordinate << markupObjects_[i].getClass() << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
+            << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
     }
+    objectCoordinate.close();
+    QFile::copy(tempFilename, saveNameForLabel);
+    QFile::remove(tempFilename);
+
+    tempFilename = "temp.png";
+    cv::imwrite(tempFilename.toStdString(), activImage_.getMat());
+    QFile::copy(tempFilename, saveNameForImage);
+    QFile::remove(tempFilename);
 }
 
 void QtWidgetForMarkingImage::slot_previousImage()
@@ -469,10 +467,12 @@ void QtWidgetForMarkingImage::updateVideoFrame()
         ui.widgetForImage->setActivFrame(activImage_);
         ui.widgetForImage->updateImage();
         
-        for (qsizetype i{};i<markupObjects_.size();++i)
-            tracking(baseImage, activImage_.getMat(), markupObjects_[i]);
+        if (ui.cb_useTraking->isChecked())
+        {
+            for (qsizetype i{}; i < markupObjects_.size(); ++i)
+                tracking(baseImage, activImage_.getMat(), markupObjects_[i]);
+        }
         loadMarking(markupFile);
-
     }
 
     isUpdateFrame = false;
@@ -482,7 +482,7 @@ void QtWidgetForMarkingImage::tracking(const cv::Mat& initImage, const cv::Mat& 
 {
     cv::Ptr<cv::Tracker> tracker{};
     cv::Rect baseRoi(activObject.position->getX(), activObject.position->getY(), activObject.position->getWidth(), activObject.position->getHeidth());
-    tracker = cv::TrackerKrackerKMIL::create();
+    tracker = cv::TrackerMIL::create();
     tracker->init(initImage, baseRoi);
     tracker->update(targetImage, baseRoi);
     activObject.position->setRectangle(baseRoi.x, baseRoi.y, baseRoi.width, baseRoi.height);

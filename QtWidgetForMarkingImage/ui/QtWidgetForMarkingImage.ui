@@ -104,7 +104,7 @@
       <attribute name="title">
        <string>Marking</string>
       </attribute>
-      <layout class="QVBoxLayout" name="verticalLayout_6" stretch="1,0,1,2,7,0">
+      <layout class="QVBoxLayout" name="verticalLayout_6" stretch="1,0,1,0,2,7,0">
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="0,3,0">
          <item>
@@ -180,6 +180,13 @@
           </widget>
          </item>
         </layout>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="cb_useTraking">
+         <property name="text">
+          <string>use tracking</string>
+         </property>
+        </widget>
        </item>
        <item>
         <widget class="QPushButton" name="PB_markingImage">

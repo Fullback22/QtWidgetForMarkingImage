@@ -88,7 +88,6 @@ void QVideoNavigation::setActivFrame()
 			activFrame = buferFrame;
 			emit changeFrameNumber();
 		}
-			
 	}
 }
 
