@@ -4,6 +4,8 @@
 #include <map>
 #include <sstream>
 
+#include <opencv2/video/tracking.hpp>
+
 #include <QtWidgets/QWidget>
 #include "Display/QtGuiDisplay.h"
 #include "MarkupObject.h"
@@ -66,6 +68,7 @@ private:
     void chooseProcessedVideos();
     void updateVideoFrame();
     
+    void tracking(const cv::Mat& initImage, const cv::Mat& targetImage, MarkupObject& activObject);
 
 public slots:
     void slot_chooseProcessedFiles();

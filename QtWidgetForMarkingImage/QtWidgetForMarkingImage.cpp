@@ -194,7 +194,7 @@ void QtWidgetForMarkingImage::saveMarking()
 {
     QString saveNameForImage{ setSaveNameForImage() };
     QString saveNameForLabel{ setSaveNameForLabel(saveNameForImage) };
-    if (markupObjects_.size() > 0)
+    //if (markupObjects_.size() > 0)
     {
         QString tempFilename{ "temp.txt" };
         std::ofstream objectCoordinate(tempFilename.toStdString(), std::ios_base::out | std::ios_base::trunc);
@@ -460,16 +460,32 @@ void QtWidgetForMarkingImage::updateVideoFrame()
 
     if (!loadImage.empty())
     {
+        cv::Mat baseImage{};
+        activImage_.getMat().copyTo(baseImage);
         activImage_.updateFrame(loadImage);
         activImage_.setStatusFrame(false);
         if (setCustomSize)
             resizeActivImage();
         ui.widgetForImage->setActivFrame(activImage_);
         ui.widgetForImage->updateImage();
+        
+        for (qsizetype i{};i<markupObjects_.size();++i)
+            tracking(baseImage, activImage_.getMat(), markupObjects_[i]);
         loadMarking(markupFile);
+
     }
 
     isUpdateFrame = false;
+}
+
+void QtWidgetForMarkingImage::tracking(const cv::Mat& initImage, const cv::Mat& targetImage, MarkupObject& activObject)
+{
+    cv::Ptr<cv::Tracker> tracker{};
+    cv::Rect baseRoi(activObject.position->getX(), activObject.position->getY(), activObject.position->getWidth(), activObject.position->getHeidth());
+    tracker = cv::TrackerKrackerKMIL::create();
+    tracker->init(initImage, baseRoi);
+    tracker->update(targetImage, baseRoi);
+    activObject.position->setRectangle(baseRoi.x, baseRoi.y, baseRoi.width, baseRoi.height);
 }
 
 void QtWidgetForMarkingImage::loadMarking(const QString& fileName)
