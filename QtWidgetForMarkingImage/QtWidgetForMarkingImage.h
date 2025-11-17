@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -54,10 +54,11 @@ private:
     cv::Mat getFirstFrame(const QString videoName);
     void resizeActivImage();
     void saveMarking();
-    std::string setSaveNameForImage();
-    std::string setSaveNameForLabel(const std::string& imageName);
+    QString setSaveNameForImage();
+    QString setSaveNameForLabel(const QString& imageName);
+    QString getTempName(const QString& mainName);
     void loadClassifirs();
-    void loadMarking(const std::string& fileName);
+    void loadMarking(const QString& fileName);
     void parsLineToOjectParams(const std::string& line, MarkupObject& object);
     void convertBboxToAbsluteCoordinate(cv::Rect2f& inputRect, const cv::Size2i imageSize);
     void clearFileList();

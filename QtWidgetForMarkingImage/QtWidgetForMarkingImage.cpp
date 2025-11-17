@@ -151,7 +151,7 @@ void QtWidgetForMarkingImage::setActivFile(int const newActivFileId)
                     resizeActivImage();
                 ui.widgetForImage->setActivFrame(activImage_);
                 ui.widgetForImage->updateImage();
-                loadMarking(markupFile.toLocal8Bit().toStdString());
+                loadMarking(markupFile);
             }
         }
         catch (...)
@@ -192,11 +192,12 @@ void QtWidgetForMarkingImage::resizeActivImage()
 
 void QtWidgetForMarkingImage::saveMarking()
 {
-    std::string saveNameForImage{ setSaveNameForImage() };
-    std::string saveNameForLabel{ setSaveNameForLabel(saveNameForImage) };
+    QString saveNameForImage{ setSaveNameForImage() };
+    QString saveNameForLabel{ setSaveNameForLabel(saveNameForImage) };
     if (markupObjects_.size() > 0)
     {
-        std::ofstream objectCoordinate(saveNameForLabel, std::ios_base::out | std::ios_base::trunc);
+        QString tempFilename{ "temp.txt" };
+        std::ofstream objectCoordinate(tempFilename.toStdString(), std::ios_base::out | std::ios_base::trunc);
         FigureRectangle* limitRect{};
 
         cv::Size imageSize{ activImage_.getMat().size() };
@@ -206,8 +207,14 @@ void QtWidgetForMarkingImage::saveMarking()
             objectCoordinate << markupObjects_[i].getClass() << " " << static_cast<float>(limitRect->getWidth() / 2 + limitRect->getX()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth() / 2 + limitRect->getY()) / imageSize.height
                 << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
         }
-        cv::imwrite(saveNameForImage, activImage_.getMat());
         objectCoordinate.close();
+        QFile::copy(tempFilename, saveNameForLabel);
+        QFile::remove(tempFilename);
+        
+        tempFilename = "temp.png";
+        cv::imwrite(tempFilename.toStdString(), activImage_.getMat());
+        QFile::copy(tempFilename, saveNameForImage);
+        QFile::remove(tempFilename);
     }
 }
 
@@ -265,7 +272,7 @@ void QtWidgetForMarkingImage::slot_changeSizeRB()
     setActivFile(activFileId);
 }
 
-std::string QtWidgetForMarkingImage::setSaveNameForImage()
+QString QtWidgetForMarkingImage::setSaveNameForImage()
 { 
     QString saveName{};
     if (setCustomName)
@@ -309,26 +316,32 @@ std::string QtWidgetForMarkingImage::setSaveNameForImage()
         saveName = directory + saveName;
     }
 
-    return saveName.toUtf8().toStdString();
+    return saveName;
 }
 
-std::string QtWidgetForMarkingImage::setSaveNameForLabel(const std::string& imageName)
+QString QtWidgetForMarkingImage::setSaveNameForLabel(const QString& imageName)
 {
-    std::string saveName{ imageName };
-    std::size_t found{ imageName.find_last_of(".") };
-    saveName.erase(found, saveName.size() - 1);
+    QString saveName{ imageName };
+    qsizetype found{ imageName.lastIndexOf(".") };
+    saveName = saveName.mid(0, found);
 
     if (!saveDirektoryForLabel.isNull())
     {
-        found = saveName.find_last_of("/\\");
+        found = saveName.lastIndexOf("/");
         if (found != -1)
-            saveName.erase(0, found);
+            saveName = saveName.mid(found, saveName.size());
         else
             saveName = "/" + saveName;
-        saveName = saveDirektoryForLabel.toLocal8Bit().toStdString() + saveName;
+        saveName = saveDirektoryForLabel + saveName;
     }
     saveName += ".txt";
     return saveName;
+}
+
+QString QtWidgetForMarkingImage::getTempName(const QString& mainName)
+{
+    qsizetype found{ mainName.lastIndexOf("/\\") };
+    return mainName.mid(0, found + 1);
 }
 
 void QtWidgetForMarkingImage::loadClassifirs()
@@ -453,15 +466,15 @@ void QtWidgetForMarkingImage::updateVideoFrame()
             resizeActivImage();
         ui.widgetForImage->setActivFrame(activImage_);
         ui.widgetForImage->updateImage();
-        loadMarking(markupFile.toLocal8Bit().toStdString());
+        loadMarking(markupFile);
     }
 
     isUpdateFrame = false;
 }
 
-void QtWidgetForMarkingImage::loadMarking(const std::string& fileName)
+void QtWidgetForMarkingImage::loadMarking(const QString& fileName)
 {
-    std::ifstream fileWithMarks{ fileName, std::ios::in };
+    std::ifstream fileWithMarks{ fileName.toStdWString(), std::ios::in};
     if (fileWithMarks.is_open())
     {
         for (; markupObjects_.size() > 0;)
