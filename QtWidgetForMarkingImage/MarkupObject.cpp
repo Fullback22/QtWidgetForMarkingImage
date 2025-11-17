@@ -1,4 +1,4 @@
-#include "MarkupObject.h"
+﻿#include "MarkupObject.h"
 
 MarkupObject::MarkupObject()
 {
@@ -62,8 +62,13 @@ void MarkupObject::setActiv(bool const isActiv)
 
 void MarkupObject::setPenScale(const double scale)
 {
+
     if (scale <= 1)
+    {
         penScale_ = 1.0 / scale;
+        if (penScale_ < 2)
+            penScale_ = 2;
+    }
     else
         penScale_ = 1;
     pen_.setWidth(pen_.width() * penScale_);
