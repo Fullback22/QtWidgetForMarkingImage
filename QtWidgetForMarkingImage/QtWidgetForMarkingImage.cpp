@@ -476,6 +476,13 @@ void QtWidgetForMarkingImage::updateVideoFrame()
             for (qsizetype i{}; i < markupObjects_.size(); ++i)
                 tracking(baseImage, activImage_.getMat(), markupObjects_[i]);
         }
+        else if (!ui.cb_leaveMarkup->isChecked())
+        {
+            for (; markupObjects_.size() > 0;)
+            {
+                slot_delRect();
+            }
+        }
         loadMarking(markupFile);
     }
 
