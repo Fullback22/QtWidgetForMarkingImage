@@ -222,19 +222,30 @@ void QtWidgetForMarkingImage::saveMarking()
 
 void QtWidgetForMarkingImage::slot_previousImage()
 {
-    if (activFileId == 0)
-        setActivFile(quantityFiles - 1);
-    else
-        setActivFile(activFileId - 1);
+    if (activWorkMode == WorkMode::IMAGE)
+    {
+        if (activFileId != 0)
+            setActivFile(activFileId - 1);
+    }
+    else if (activWorkMode == WorkMode::VIDEO)
+    {
+        if (ui.widgetVideoTimeline->previuFrame())
+        {
+            updateVideoFrame();
+        }
+        else
+        {
+            if (activFileId != 0)
+                setActivFile(activFileId - 1);
+        }
+    }
 }
 
 void QtWidgetForMarkingImage::slot_nextImage()
 {
     if (activWorkMode == WorkMode::IMAGE)
     {
-        if (activFileId == quantityFiles - 1)
-            setActivFile(0);
-        else
+        if (activFileId != quantityFiles - 1)
             setActivFile(activFileId + 1);
     }
     else if (activWorkMode == WorkMode::VIDEO)
@@ -245,10 +256,8 @@ void QtWidgetForMarkingImage::slot_nextImage()
         }
         else
         {
-            if (activFileId == quantityFiles - 1)
-                setActivFile(0);
-            else
-                setActivFile(activFileId + 1);
+            if (activFileId != quantityFiles - 1)
+               setActivFile(activFileId + 1);
         }
     }
 }
