@@ -104,7 +104,7 @@
       <attribute name="title">
        <string>Marking</string>
       </attribute>
-      <layout class="QVBoxLayout" name="verticalLayout_6" stretch="1,0,1,0,2,7,0">
+      <layout class="QVBoxLayout" name="verticalLayout_6" stretch="1,0,1,0,0,2,0,7,0">
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="0,3,0">
          <item>
@@ -189,6 +189,13 @@
         </widget>
        </item>
        <item>
+        <widget class="QCheckBox" name="cb_leaveMarkup">
+         <property name="text">
+          <string>leave markup</string>
+         </property>
+        </widget>
+       </item>
+       <item>
         <widget class="QPushButton" name="PB_markingImage">
          <property name="sizePolicy">
           <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
@@ -200,6 +207,43 @@
           <string>Next image</string>
          </property>
         </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_10">
+         <item>
+          <spacer name="horizontalSpacer">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pb_autoMapping">
+           <property name="text">
+            <string>AutoMapping</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_2">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
        </item>
        <item>
         <spacer name="verticalSpacer_4">

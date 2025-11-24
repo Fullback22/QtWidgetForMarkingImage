@@ -18,8 +18,6 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     connect(ui.PB_nextImage, SIGNAL(clicked()), this, SLOT(slot_nextImage()));
 
     connect(ui.cb_classes, &QComboBox::currentTextChanged, this, &QtWidgetForMarkingImage::slot_changeTypes);
-    //connect(ui.PB_changeClassLabel, SIGNAL(clicked()), this, SLOT(slot_changeClassLabel()));
-    //connect(ui.pb_changeType, SIGNAL(clicked()), this, SLOT(slot_changeTypeLabel()));
     connect(ui.PB_addRectangel, SIGNAL(clicked()), this, SLOT(slot_addMarkupObject()));
     connect(ui.PB_deleteRectangel, SIGNAL(clicked()), this, SLOT(slot_delRect()));
     connect(ui.PB_markingImage, SIGNAL(clicked()), this, SLOT(slot_markingAndSaveImage()));
@@ -43,9 +41,15 @@ QtWidgetForMarkingImage::QtWidgetForMarkingImage(QWidget *parent)
     connect(ui.cb_types, qOverload<int>(&QComboBox::currentIndexChanged), this, &QtWidgetForMarkingImage::slot_changeTypeLabel);
 
     connect(ui.widgetVideoTimeline, &QVideoNavigation::changeFrameNumber, this, &QtWidgetForMarkingImage::slot_setActivFrame);
+    connect(ui.pb_autoMapping, &QPushButton::clicked, this, &QtWidgetForMarkingImage::slot_enableDisableAutoMapping);
 
     ui.pb_changeType->hide();
     ui.PB_changeClassLabel->hide();
+    ui.cb_useTraking->hide();
+    ui.cb_leaveMarkup->hide();
+    ui.pb_autoMapping->hide();
+
+    ui.cb_types->hide();
 }
 
 QtWidgetForMarkingImage::~QtWidgetForMarkingImage()
@@ -569,8 +573,11 @@ void QtWidgetForMarkingImage::slot_addMarkupObject()
 
 void QtWidgetForMarkingImage::slot_markingAndSaveImage()
 {
-    saveMarking();
-    slot_nextImage();
+    do {
+        saveMarking();
+        slot_nextImage();
+        cv::waitKey(23);
+    } while (autoMapping);
 }
 
 void QtWidgetForMarkingImage::slot_chooseSaveDirectoryForImage()
@@ -693,11 +700,20 @@ void QtWidgetForMarkingImage::slot_updateInputType()
     {
         activWorkMode = WorkMode::IMAGE;
         ui.widgetVideoTimeline->hide();
+        ui.cb_useTraking->hide();
+        ui.cb_leaveMarkup->hide();
+        ui.pb_autoMapping->hide();
+        autoMapping = false;
     }
     else if (ui.rb_videoMode->isChecked())
     {
         activWorkMode = WorkMode::VIDEO;
         ui.widgetVideoTimeline->show();
+        ui.cb_useTraking->show();
+        ui.cb_leaveMarkup->show();
+        ui.pb_autoMapping->show();
+        ui.pb_autoMapping->setStyleSheet("");
+
     }
     if (activWorkMode != oldMode)
     {
@@ -709,4 +725,14 @@ void QtWidgetForMarkingImage::slot_updateInputType()
 void QtWidgetForMarkingImage::slot_setActivFrame()
 {
     updateVideoFrame();
+}
+
+void QtWidgetForMarkingImage::slot_enableDisableAutoMapping()
+{
+    autoMapping = !autoMapping;
+
+    if (autoMapping)
+        ui.pb_autoMapping->setStyleSheet("font-weight: bold;");
+    else
+        ui.pb_autoMapping->setStyleSheet("");
 }

@@ -32,6 +32,7 @@ class QtWidgetForMarkingImage : public QWidget
     bool setCustomName{};
     float activPenScale{ 1.0 };
     bool isUpdateFrame{ true };
+    bool autoMapping{ false };
     WorkMode activWorkMode{ WorkMode::IMAGE };
 
     QString saveDirektoryForImage{};
@@ -93,4 +94,5 @@ public slots:
     void slot_updateScale(float newScale);
     void slot_updateInputType();
     void slot_setActivFrame();
+    void slot_enableDisableAutoMapping();
 };
