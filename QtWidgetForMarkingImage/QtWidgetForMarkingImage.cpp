@@ -442,7 +442,7 @@ void QtWidgetForMarkingImage::chooseProcessedImages()
 void QtWidgetForMarkingImage::chooseProcessedVideos()
 {
     QFileDialog fd{};
-    QStringList videoNames{ fd.getOpenFileNames(this, "Video", "", tr("Videos files (*.avi *.mp4)")) };
+    QStringList videoNames{ fd.getOpenFileNames(this, "Video", "", tr("Videos files (*.avi *.mp4 *.mov)")) };
     initScrollArea_withFileNames(videoNames);
 }
 
