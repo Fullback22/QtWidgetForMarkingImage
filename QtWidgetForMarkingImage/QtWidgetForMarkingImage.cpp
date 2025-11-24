@@ -211,6 +211,11 @@ void QtWidgetForMarkingImage::saveMarking()
             << " " << static_cast<float>(limitRect->getWidth()) / imageSize.width << " " << static_cast<float>(limitRect->getHeidth()) / imageSize.height << std::endl;
     }
     objectCoordinate.close();
+
+    if (QFile::exists(saveNameForLabel)) {
+        QFile::remove(saveNameForLabel);
+    }
+
     QFile::copy(tempFilename, saveNameForLabel);
     QFile::remove(tempFilename);
 
